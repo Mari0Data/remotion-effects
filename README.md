@@ -16,6 +16,7 @@ npm run studio
    - `composition`：`AuroraTitle`
    - `props`：覆盖默认 props 的 JSON，如 `{"title":"你好","subtitle":"GitHub Actions 渲染"}`
    - `scale`：`1` = 1080p，`0.5` = 540p（更快）
+   - `concurrency`：并行渲染的浏览器数，私有仓库 runner 是 2 核，默认 `2`；仓库设为 public 后可调大
    - `duration`：帧数，留空用默认 180 帧（30fps 下 6 秒）
    - `output`：输出路径，默认 `out/video.mp4`
 3. 跑完后在运行详情页底部 **Artifacts → rendered-video** 下载 MP4。

@@ -15,6 +15,10 @@ on:
         description: 'Output scale (1 = 1080p, 0.5 = 540p)'
         required: false
         default: '1'
+      concurrency:
+        description: 'How many browser tabs render frames in parallel (max = CPU cores)'
+        required: false
+        default: '2'
       duration:
         description: 'Optional duration in frames (empty = composition default)'
         required: false
@@ -29,8 +33,8 @@ jobs:
     name: Render video
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
           cache: npm
@@ -55,12 +59,13 @@ jobs:
           npx remotion render "$COMPOSITION" "$OUTPUT" \
             --props=./input-props.json \
             --scale="$SCALE" \
-            --concurrency=4 \
+            --concurrency="$CONCURRENCY" \
             $EXTRA
         env:
           COMPOSITION: ${{ inputs.composition }}
           OUTPUT: ${{ inputs.output }}
           SCALE: ${{ inputs.scale }}
+          CONCURRENCY: ${{ inputs.concurrency }}
           DURATION: ${{ inputs.duration }}
 
       - uses: actions/upload-artifact@v4
