@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remotion Effects Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: #05060f;
+    color: #e5e7eb;
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header, main { max-width: 960px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 28px; }
+  header p { margin: 0 0 32px; color: #94a3b8; font-size: 14px; }
+  header a { color: #67e8f9; }
+  .card {
+    background: #0b1024;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 18px; }
+  .meta { margin: 0 0 12px; color: #94a3b8; font-size: 13px; }
+  video { width: 100%; border-radius: 8px; display: block; background: #000; }
+  .empty { color: #94a3b8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Remotion Effects</h1>
+  <p>GitHub Actions 云端渲染 · <a href="https://github.com/Mari0Data/remotion-effects">源码</a> · 每次渲染后自动更新</p>
+</header>
+<main id="list"><p class="empty">加载中…</p></main>
+<script>
+  fetch('videos.json', {cache: 'no-store'})
+    .then(function (r) { return r.json(); })
+    .then(function (videos) {
+      var list = document.getElementById('list');
+      if (!videos.length) {
+        list.innerHTML = '<p class="empty">还没有渲染结果。</p>';
+        return;
+      }
+      list.innerHTML = '';
+      videos.slice().sort(function (a, b) {
+        return String(b.date || '').localeCompare(String(a.date || ''));
+      }).forEach(function (v) {
+        var card = document.createElement('section');
+        card.className = 'card';
+        var title = document.createElement('h2');
+        title.textContent = v.title || v.file;
+        var meta = document.createElement('p');
+        meta.className = 'meta';
+        meta.textContent = [v.composition, v.date].filter(Boolean).join(' · ');
+        var video = document.createElement('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.src = 'videos/' + encodeURIComponent(v.file);
+        card.appendChild(title);
+        card.appendChild(meta);
+        card.appendChild(video);
+        list.appendChild(card);
+      });
+    })
+    .catch(function () {
+      document.getElementById('list').innerHTML = '<p class="empty">加载 videos.json 失败</p>';
+    });
+</script>
+</body>
+</html>
